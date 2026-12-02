@@ -26,4 +26,10 @@ class MedicineController extends Controller
 
         return $query->paginate(12);
     }
+
+
+    public function show(Medicine $medicine)
+    {
+        return $medicine->load('manufacturer');
+    }
 }

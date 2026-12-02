@@ -2,16 +2,35 @@ import { useState, useEffect } from "react";
 
 function App() {
   const [medicines, setMedicines] = useState([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/medicines")
+    fetch(`http://localhost:8000/api/medicines?search=${encodeURIComponent(search)}&page=${page}`)
       .then((response) => response.json())
-      .then((result) => setMedicines(result.data));
-  }, []);
+      .then((result) => {
+        setMedicines(result.data);
+        setLastPage(result.last_page);
+      });
+      
+  }, [search, page]);
+
+
+  function handleSearch(e) {
+    setSearch(e.target.value);
+    setPage(1);
+  }
 
  return (
   <div className="container py-4">
     <h1 className="mb-4">Pharmacy</h1>
+
+    <input type="text" className="form-control mb-4"
+           placeholder="Search by name or active ingredient..."
+           value={search} onChange={handleSearch} />
+
+    {medicines.length === 0 && ( <p className="text-muted">No medicines found.</p> )}
 
     <div className="row g-3">
       {medicines.map((medicine) => (
@@ -32,6 +51,29 @@ function App() {
         </div>
       ))}
     </div>
+
+
+      <div className="d-flex justify-content-between align-items-center mt-4">
+        <button
+          className="btn btn-outline-primary" disabled={page === 1}
+          onClick={() => setPage(page - 1)}>
+
+          Previous
+        </button>
+
+        <span>
+          Page {page} of {lastPage}
+        </span>
+
+        <button
+          className="btn btn-outline-primary" disabled={page === lastPage}
+          onClick={() => setPage(page + 1)}>
+            
+          Next
+        </button>
+      </div>
+
+
   </div>
 );
 }

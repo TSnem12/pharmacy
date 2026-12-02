@@ -32,4 +32,19 @@ class MedicineController extends Controller
     {
         return $medicine->load('manufacturer');
     }
+
+
+    public function alternatives(Medicine $medicine)
+    {
+        if (! $medicine->scientific_name) {
+            return [];
+        }
+
+        return Medicine::with('manufacturer')
+            ->where('scientific_name', $medicine->scientific_name)
+            ->where('id', '!=', $medicine->id)
+            ->orderBy('price_egp')
+            ->limit(20)
+            ->get();
+    }
 }

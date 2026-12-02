@@ -12,3 +12,4 @@ Route::get('/user', function (Request $request) {
 
 Route::get('/medicines', [MedicineController::class, 'index']);
 Route::get('/medicines/{medicine}', [MedicineController::class, 'show']);
+Route::get('/medicines/{medicine}/alternatives', [MedicineController::class, 'alternatives']);

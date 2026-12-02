@@ -1,14 +1,21 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 
+
 function MedicineDetails() {
   const { id } = useParams();
   const [medicine, setMedicine] = useState(null);
+  const [alternatives, setAlternatives] = useState([]);
+
 
   useEffect(() => {
     fetch(`http://localhost:8000/api/medicines/${id}`)
       .then((response) => response.json())
       .then((result) => setMedicine(result));
+
+    fetch(`http://localhost:8000/api/medicines/${id}/alternatives`)
+      .then((response) => response.json())
+      .then((result) => setAlternatives(result));
   }, [id]);
 
   if (!medicine) {
@@ -41,6 +48,34 @@ function MedicineDetails() {
           <p className="fs-4 fw-bold mt-3 mb-0">{medicine.price_egp} EGP</p>
         </div>
       </div>
+
+
+      <h4 className="mt-5 mb-3">Alternatives (same active ingredient)</h4>
+
+      {alternatives.length === 0 && (<p className="text-muted">No alternatives found.</p>)}
+
+      <div className="list-group">
+        {alternatives.map((alt) => (
+          <Link
+            key={alt.id} to={`/medicines/${alt.id}`}
+            className="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+          >
+            <div>
+              <div className="fw-bold">{alt.commercial_name_en}</div>
+              <small className="text-muted">{alt.manufacturer?.name}</small>
+            </div>
+
+            <span className="fw-bold">{alt.price_egp} EGP</span>
+
+          </Link>
+        ))}
+      </div>
+
+      <p className="text-muted small mt-3">
+        Alternatives are matched by active ingredient only. Strength and
+        dosage form may differ, so always confirm with a pharmacist.
+      </p>
+
     </div>
   );
 }

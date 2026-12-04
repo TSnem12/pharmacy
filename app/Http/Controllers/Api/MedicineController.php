@@ -42,6 +42,7 @@ class MedicineController extends Controller
 
         return Medicine::with('manufacturer')
             ->where('scientific_name', $medicine->scientific_name)
+            ->where('route', $medicine->route)
             ->where('id', '!=', $medicine->id)
             ->orderBy('price_egp')
             ->limit(20)
